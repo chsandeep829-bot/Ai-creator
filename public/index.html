@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="description" content="Design new AI models through conversation with CODEVANTA AI Studio.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>CODEVANTA AI Studio</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0b0c;--panel:#121214;--panel2:#19191c;--text:#f4f1e9;--muted:#a6a198;--line:#2b2924;--gold:#d6ad5b;--gold2:#f0d28e;--goldsoft:rgba(214,173,91,.12);--input:#0e0e10;--good:#78b78a;--bad:#d88979;--shadow:0 18px 60px rgba(0,0,0,.22)}
+    html[data-theme=light]{color-scheme:light;--bg:#f6f4ef;--panel:#fffefa;--panel2:#f0ede5;--text:#191815;--muted:#706b60;--line:#e4dece;--gold:#9b742b;--gold2:#76551b;--goldsoft:rgba(155,116,43,.10);--input:#fffefa;--good:#347b48;--bad:#b34f3d;--shadow:0 18px 60px rgba(56,43,17,.07)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}
+    .app{min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr)}aside{background:var(--panel);border-right:1px solid var(--line);padding:23px 15px;display:flex;flex-direction:column;gap:27px}.brand{display:flex;align-items:center;gap:10px;padding:0 8px}.mark{height:37px;width:37px;border:1px solid var(--gold);border-radius:11px;display:grid;place-items:center;color:var(--gold2);font-weight:900;box-shadow:inset 0 0 18px var(--goldsoft)}.brandname{font-weight:850;letter-spacing:1.5px;font-size:14px}.brandtag{font-size:9px;letter-spacing:2.2px;color:var(--muted)}.navlabel{font-size:10px;letter-spacing:1.8px;color:var(--muted);padding:0 11px 8px}.nav{display:grid;gap:4px}.nav button{border:0;background:transparent;color:var(--muted);padding:10px 12px;border-radius:9px;text-align:left;display:flex;gap:12px;align-items:center}.nav button:hover,.nav button.active{color:var(--text);background:var(--goldsoft)}.nav button.active{box-shadow:inset 2px 0 var(--gold)}.ni{width:17px;text-align:center;color:var(--gold)}.sidefoot{margin-top:auto;border:1px solid var(--line);background:var(--panel2);padding:13px;border-radius:12px;color:var(--muted);font-size:11px}.sidefoot b{display:block;color:var(--text);margin-bottom:4px}
+    main{min-width:0;padding:24px clamp(16px,4vw,52px) 48px;max-width:1500px;width:100%;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:35px}.crumb{font-size:10px;color:var(--gold);font-weight:750;letter-spacing:2px;text-transform:uppercase}.topright{display:flex;align-items:center;gap:9px}.iconbtn,.secondary,.primary,.danger{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 12px}.iconbtn{width:39px;height:39px;padding:0}.primary{background:var(--gold);color:#17130b;border-color:var(--gold);font-weight:800}.primary:hover{background:var(--gold2)}.secondary:hover,.iconbtn:hover{border-color:var(--gold)}.danger{color:var(--bad)}.page{display:none}.page.active{display:block}.eyebrow{font-size:10px;color:var(--gold);letter-spacing:2px;font-weight:750}.hero h1{font-size:clamp(29px,4vw,43px);letter-spacing:-1.7px;line-height:1.1;margin:10px 0}.hero h1 em{font-style:normal;color:var(--gold)}.muted{color:var(--muted)}.lead{max-width:700px;color:var(--muted);font-size:13px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:27px 0 13px}.sectionhead h2{font-size:15px;margin:0}.tiny{font-size:10px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:var(--shadow)}.feature{height:36px;width:36px;display:grid;place-items:center;background:var(--goldsoft);color:var(--gold);border-radius:10px;font-size:17px;margin-bottom:12px}.card h3{font-size:13px;margin:0 0 5px}.card p{font-size:11px;color:var(--muted);margin:0}.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}.stat{border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--panel)}.stat strong{display:block;font-size:22px;color:var(--gold)}.stat span{font-size:10px;color:var(--muted)}
+    .chat{margin-top:18px;padding:0;overflow:hidden}.chathead{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.chatlog{padding:19px;min-height:190px;max-height:460px;overflow:auto;display:grid;align-content:start;gap:13px}.bubble{max-width:min(820px,92%);padding:12px 14px;border:1px solid var(--line);background:var(--panel2);border-radius:4px 13px 13px 13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.bubble.user{justify-self:end;border-radius:13px 4px 13px 13px;background:var(--goldsoft)}.bubble .role{font-size:9px;color:var(--gold);font-weight:800;letter-spacing:1px;margin-bottom:5px}.composer{border-top:1px solid var(--line);padding:12px;display:flex;align-items:end;gap:9px}.composer textarea{flex:1;min-height:47px;max-height:150px;resize:vertical}.field,textarea,select,input[type=text],input[type=password],input[type=number]{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--input);color:var(--text);padding:10px 11px;outline:none}.field:focus,textarea:focus,select:focus,input:focus{border-color:var(--gold)}.note{padding:0 15px 13px;font-size:10px;color:var(--muted)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.formrow{display:grid;gap:6px}.formrow label{font-size:11px;color:var(--muted)}.pill{font-size:10px;border:1px solid var(--line);border-radius:30px;padding:4px 8px;color:var(--muted)}.status{color:var(--gold);font-size:10px}.empty{border:1px dashed var(--line);border-radius:12px;padding:27px;text-align:center;color:var(--muted);font-size:12px}.list{display:grid;gap:9px}.item{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px}.item strong{font-size:12px;display:block}.item small{font-size:10px;color:var(--muted)}.alert{border:1px solid rgba(214,173,91,.35);background:var(--goldsoft);padding:12px;border-radius:10px;color:var(--muted);font-size:11px}.success{color:var(--good)}.error{color:var(--bad)}.hidden{display:none!important}
+    .modalback{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.modalback.open{display:flex}.modal{width:min(520px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}.modal h2{margin:0 0 5px}.modal .formrow{margin-top:13px}.modalfoot{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.filedrop{border:1px dashed var(--line);border-radius:12px;padding:20px;text-align:center}.filedrop input{max-width:100%;margin-top:10px}.footer{text-align:center;color:var(--muted);font-size:10px;padding:25px 0}
+    @media(max-width:850px){.app{grid-template-columns:1fr}aside{padding:12px 14px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:0 3px}.navlabel,.sidefoot{display:none}.nav{display:flex;overflow-x:auto}.nav button{white-space:nowrap;padding:8px 10px}.top{margin-bottom:25px}}@media(max-width:600px){main{padding:20px 13px 35px}.grid{grid-template-columns:1fr}.statrow{gap:7px}.stat{padding:10px}.stat strong{font-size:18px}.formgrid{grid-template-columns:1fr}.composer{padding:9px}.composer .primary{padding:10px}.hero h1{font-size:31px}}
+  </style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="mark">CV</div><div><div class="brandname">CODEVANTA</div><div class="brandtag">AI STUDIO</div></div></div>
+  <div><div class="navlabel">WORKSPACE</div><nav class="nav" id="nav">
+    <button class="active" data-page="overview"><span class="ni">⌂</span>Overview</button>
+    <button data-page="creator"><span class="ni">✧</span>AI Creator</button>
+    <button data-page="models"><span class="ni">◈</span>My Models</button>
+    <button data-page="datasets"><span class="ni">▤</span>Datasets</button>
+    <button data-page="training"><span class="ni">⟳</span>Training Center</button>
+    <button data-page="playground"><span class="ni">⌘</span>Playground</button>
+  </nav></div>
+  <div class="sidefoot"><b>✦ Your AI workshop</b>Describe an idea. Review its design. Approve training only when you're ready.</div>
+</aside>
+<main>
+  <div class="top"><div><div class="crumb" id="crumb">YOUR MODEL-BUILDING WORKSPACE</div><div class="tiny" id="health">Checking application status…</div></div><div class="topright"><button class="iconbtn" id="theme" title="Switch theme" aria-label="Switch theme">☼</button><button class="secondary" id="settingsOpen">⚙ Settings</button></div></div>
+
+  <section class="page active" id="page-overview">
+    <div class="hero"><div class="eyebrow">CREATE · DESIGN · TRAIN</div><h1>Build something <em>intelligent.</em></h1><p class="lead">Turn your ideas into new AI models. Design architectures, prepare datasets and manage from-scratch training workflows in one studio.</p></div>
+    <div class="statrow"><div class="stat"><strong id="modelCount">0</strong><span>Saved model blueprints</span></div><div class="stat"><strong id="datasetCount">0</strong><span>Dataset records</span></div><div class="stat"><strong id="jobCount">0</strong><span>Training requests</span></div></div>
+    <div class="sectionhead"><h2>Your creative workspace</h2><span class="tiny">START WITH AN IDEA</span></div>
+    <div class="grid">
+      <article class="card"><div class="feature">✧</div><h3>AI Creator</h3><p>Chat with your Creator Agent to plan a new model and its capabilities.</p></article>
+      <article class="card"><div class="feature">◈</div><h3>Model Architect</h3><p>Design a tokenizer, Transformer configuration and training plan.</p></article>
+      <article class="card"><div class="feature">⟳</div><h3>Training Studio</h3><p>Review a training plan and approve it before compute is used.</p></article>
+    </div>
+    <div class="sectionhead"><h2>Recent models</h2><button class="secondary" data-go="models">View all</button></div><div id="recentModels" class="list"><div class="empty">Your model blueprints will appear here.</div></div>
+    <div class="sectionhead"><h2>Start creating</h2><button class="primary" data-go="creator">Open AI Creator ↗</button></div>
+  </section>
+
+  <section class="page" id="page-creator">
+    <div class="hero"><div class="eyebrow">CONVERSATIONAL MODEL DESIGN</div><h1>Meet your <em>AI Creator.</em></h1><p class="lead">Describe what you want to build. The Creator Agent can help design a model blueprint. It cannot train a model by itself.</p></div>
+    <div class="row between" style="margin:18px 0"><span class="pill" id="providerStatus">Provider not configured</span><button class="secondary" id="clearChat">Clear conversation</button></div>
+    <div class="panel chat">
+      <div class="chathead"><div><strong>Creator Agent</strong><div class="tiny">Architecture and training-plan assistant</div></div><span class="status">● READY</span></div>
+      <div class="chatlog" id="chatlog"><div class="bubble"><div class="role">CODEVANTA CREATOR</div>Welcome! Tell me what kind of AI you want to create. For example: “Design a small Python coding assistant that learns from Python source files.” I'll help produce a model blueprint. Connect an AI provider in Settings to enable live responses.</div></div>
+      <form class="composer" id="chatForm"><textarea id="chatInput" placeholder="Describe the AI you want to create…" aria-label="Your message"></textarea><button class="primary" id="sendButton" type="submit">Send ↗</button></form>
+      <div class="note">Your API key stays in this browser session and is sent to the app only to make your provider request. Do not paste keys into chat.</div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="secondary" id="saveBlueprint">Save latest reply as model blueprint</button><span class="tiny" id="creatorFeedback"></span></div>
+  </section>
+
+  <section class="page" id="page-models">
+    <div class="hero"><div class="eyebrow">YOUR MODEL LIBRARY</div><h1>My <em>Models.</em></h1><p class="lead">Saved designs are blueprints, not trained models. Export a blueprint as JSON or continue refining it with the Creator Agent.</p></div>
+    <div class="sectionhead"><h2>Saved blueprints</h2><span class="tiny" id="modelsTotal">0 items</span></div><div id="modelsList" class="list"><div class="empty">No blueprints yet. Start a conversation with AI Creator.</div></div>
+  </section>
+
+  <section class="page" id="page-datasets">
+    <div class="hero"><div class="eyebrow">TRAINING DATA WORKSPACE</div><h1>Dataset <em>Manager.</em></h1><p class="lead">Register local dataset files and inspect their metadata. This first version keeps dataset records in this browser; cloud upload and durable storage will be connected after R2 is provisioned.</p></div>
+    <div class="panel" style="margin-top:18px"><div class="filedrop"><strong>Choose a dataset file</strong><p class="tiny">TXT, CSV, JSON, JSONL, PY, JS, MD · metadata only in this version</p><input type="file" id="datasetFile" accept=".txt,.csv,.json,.jsonl,.py,.js,.md"></div></div>
+    <div class="sectionhead"><h2>Registered datasets</h2><span class="tiny" id="datasetsTotal">0 items</span></div><div id="datasetsList" class="list"><div class="empty">No datasets registered.</div></div>
+  </section>
+
+  <section class="page" id="page-training">
+    <div class="hero"><div class="eyebrow">FROM-SCRATCH TRAINING WORKFLOW</div><h1>Training <em>Center.</em></h1><p class="lead">Prepare a training request from a saved blueprint. Every run requires your approval. Execution remains disabled until a secure training runner is configured.</p></div>
+    <div class="alert" style="margin-top:18px"><strong>Training runner not connected.</strong> Cloudflare Workers are request-oriented and are not a long-running Python training environment. We will connect a separate compute runner before enabling real training. No fake progress or completion will be shown.</div>
+    <div class="sectionhead"><h2>Request a training run</h2></div>
+    <div class="panel"><div class="formgrid"><div class="formrow"><label for="trainModel">Model blueprint</label><select id="trainModel" class="field"><option value="">Choose a saved blueprint</option></select></div><div class="formrow"><label for="epochs">Epochs (planned)</label><input id="epochs" type="number" min="1" max="100" value="3"></div><div class="formrow"><label for="batch">Batch size (planned)</label><input id="batch" type="number" min="1" max="128" value="8"></div><div class="formrow"><label for="lr">Learning rate (planned)</label><input id="lr" type="text" value="0.0003"></div></div><div class="row" style="margin-top:15px"><button class="primary" id="requestTraining">Create approval request</button><span class="tiny" id="trainingFeedback"></span></div></div>
+    <div class="sectionhead"><h2>Training requests</h2></div><div id="jobsList" class="list"><div class="empty">No training requests yet.</div></div>
+  </section>
+
+  <section class="page" id="page-playground">
+    <div class="hero"><div class="eyebrow">MODEL TESTING</div><h1>Model <em>Playground.</em></h1><p class="lead">A saved blueprint is not a trained language model. Once a real training runner produces a checkpoint, we will connect inference here.</p></div>
+    <div class="empty" style="margin-top:20px">No trained checkpoints are available yet. Create a blueprint, prepare a dataset and connect the training runner to continue.</div>
+  </section>
+  <div class="footer">CODEVANTA AI STUDIO · BLACK & GOLD · CREATE WITH PURPOSE</div>
+</main>
+</div>
+
+<div class="modalback" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal"><div class="row between"><div><h2 id="settingsTitle">AI Provider Settings</h2><div class="tiny">Bring your own API key</div></div><button class="iconbtn" id="settingsClose" aria-label="Close settings">×</button></div>
+    <div class="alert" style="margin-top:13px">Your key is kept in session storage for this browser tab session. It is not saved to your account or database. Provider API usage may cost money.</div>
+    <div class="formrow"><label for="provider">Provider</label><select id="provider" class="field"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="together">Together AI</option></select></div>
+    <div class="formrow"><label for="apiModel">Model identifier</label><input id="apiModel" type="text" value="gpt-4.1-mini" autocomplete="off"></div>
+    <div class="formrow"><label for="apiKey">API key</label><input id="apiKey" type="password" placeholder="Paste your provider API key" autocomplete="off"></div>
+    <div class="row" style="margin-top:8px"><button class="secondary" id="forgetKey">Clear session key</button><span class="tiny" id="keyState">No key entered</span></div>
+    <div class="modalfoot"><button class="secondary" id="settingsCancel">Cancel</button><button class="primary" id="settingsSave">Save settings</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var keys={openai:'gpt-4.1-mini',gemini:'gemini-2.5-flash',groq:'llama-3.3-70b-versatile',openrouter:'openai/gpt-4.1-mini',together:'meta-llama/Llama-3.3-70B-Instruct-Turbo'};
+  var labels={openai:'OpenAI',gemini:'Google Gemini',groq:'Groq',openrouter:'OpenRouter',together:'Together AI'};
+  var storeKey='codevanta-studio-v1';
+  var state={provider:localStorage.getItem('cv-provider')||'openai',model:localStorage.getItem('cv-model')||'gpt-4.1-mini',models:[],datasets:[],jobs:[],messages:[],lastReply:''};
+  try{var saved=JSON.parse(localStorage.getItem(storeKey)||'{}');state.models=saved.models||[];state.datasets=saved.datasets||[];state.jobs=saved.jobs||[];}catch(e){}
+  function persist(){localStorage.setItem(storeKey,JSON.stringify({models:state.models,datasets:state.datasets,jobs:state.jobs}));render();}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function key(){return sessionStorage.getItem('cv-api-key-'+state.provider)||'';}
+  function updateProvider(){ $('providerStatus').textContent=key()?labels[state.provider]+' · connected for this session':'Provider not configured · open Settings';}
+  function showPage(name){document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('active',p.id==='page-'+name);});document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('active',b.dataset.page===name);});var names={overview:'YOUR MODEL-BUILDING WORKSPACE',creator:'AI CREATOR WORKSPACE',models:'MODEL LIBRARY',datasets:'DATA MANAGEMENT',training:'TRAINING WORKSPACE',playground:'MODEL TESTING'};$('crumb').textContent=names[name]||'CODEVANTA AI STUDIO';}
+  $('nav').addEventListener('click',function(e){var b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page);});
+  document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.go);});});
+  function render(){ $('modelCount').textContent=state.models.length;$('datasetCount').textContent=state.datasets.length;$('jobCount').textContent=state.jobs.length;$('modelsTotal').textContent=state.models.length+' items';$('datasetsTotal').textContent=state.datasets.length+' items';
+    $('modelsList').innerHTML=state.models.length?state.models.map(function(m,i){return '<div class="item"><div><strong>'+esc(m.name)+'</strong><small>'+esc(m.type||'Model blueprint')+' · '+new Date(m.created).toLocaleString()+'</small></div><div class="row"><button class="secondary" data-export="'+i+'">Export JSON</button><button class="danger" data-delete-model="'+i+'">Delete</button></div></div>';}).join(''):'<div class="empty">No blueprints yet. Start a conversation with AI Creator.</div>';
+    $('recentModels').innerHTML=state.models.slice(-3).reverse().map(function(m){return '<div class="item"><div><strong>'+esc(m.name)+'</strong><small>Saved model blueprint</small></div><span class="pill">DRAFT</span></div>';}).join('')||'<div class="empty">Your model blueprints will appear here.</div>';
+    $('datasetsList').innerHTML=state.datasets.map(function(d,i){return '<div class="item"><div><strong>'+esc(d.name)+'</strong><small>'+esc(d.type)+' · '+Number(d.size).toLocaleString()+' bytes · metadata only</small></div><button class="danger" data-delete-data="'+i+'">Remove</button></div>';}).join('')||'<div class="empty">No datasets registered.</div>';
+    $('jobsList').innerHTML=state.jobs.map(function(j){return '<div class="item"><div><strong>'+esc(j.modelName)+'</strong><small>Created '+new Date(j.created).toLocaleString()+' · '+esc(j.config)+'</small></div><span class="pill">'+esc(j.status)+'</span></div>';}).join('')||'<div class="empty">No training requests yet.</div>';
+    $('trainModel').innerHTML='<option value="">Choose a saved blueprint</option>'+state.models.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>';}).join('');
+  }
+  document.addEventListener('click',function(e){var ex=e.target.closest('[data-export]');if(ex){var m=state.models[Number(ex.dataset.export)];download(m.name.replace(/[^a-z0-9_-]/gi,'_')+'.json',JSON.stringify(m,null,2),'application/json');}var dm=e.target.closest('[data-delete-model]');if(dm){state.models.splice(Number(dm.dataset.deleteModel),1);persist();}var dd=e.target.closest('[data-delete-data]');if(dd){state.datasets.splice(Number(dd.dataset.deleteData),1);persist();}});
+  function download(name,text,type){var a=document.createElement('a');var u=URL.createObjectURL(new Blob([text],{type:type}));a.href=u;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(u);},1000);}
+  $('datasetFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var ext=f.name.split('.').pop().toLowerCase();if(!['txt','csv','json','jsonl','py','js','md'].includes(ext)){alert('Unsupported dataset format.');this.value='';return;}state.datasets.push({id:crypto.randomUUID(),name:f.name,type:ext,size:f.size,created:new Date().toISOString()});persist();this.value='';});
+  function addBubble(role,text){var el=document.createElement('div');el.className='bubble '+(role==='user'?'user':'');var label=document.createElement('div');label.className='role';label.textContent=role==='user'?'YOU':'CODEVANTA CREATOR';el.appendChild(label);var body=document.createElement('div');body.textContent=text;el.appendChild(body);$('chatlog').appendChild(el);$('chatlog').scrollTop=$('chatlog').scrollHeight;}
+  $('chatForm').addEventListener('submit',async function(e){e.preventDefault();var text=$('chatInput').value.trim();if(!text)return;if(!key()){ $('creatorFeedback').textContent='Connect a provider and enter its API key in Settings first.'; $('settingsModal').classList.add('open');return;}addBubble('user',text);state.messages.push({role:'user',content:text});$('chatInput').value='';$('sendButton').disabled=true;$('sendButton').textContent='…';$('creatorFeedback').textContent='Waiting for provider response…';
+    try{var res=await fetch('/api/creator/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({provider:state.provider,model:state.model,apiKey:key(),messages:state.messages})});var data=await res.json();if(!res.ok)throw new Error(data.error+(data.hint?' '+data.hint:''));state.lastReply=data.reply;state.messages.push({role:'assistant',content:data.reply});addBubble('assistant',data.reply);$('creatorFeedback').textContent='Response received. Review it, then save a blueprint if appropriate.';}
+    catch(err){addBubble('assistant','Request failed: '+err.message);state.messages.pop();$('creatorFeedback').textContent='Provider request failed.';}
+    finally{$('sendButton').disabled=false;$('sendButton').textContent='Send ↗';}
+  });
+  $('clearChat').addEventListener('click',function(){state.messages=[];state.lastReply='';$('chatlog').innerHTML='<div class="bubble"><div class="role">CODEVANTA CREATOR</div>Conversation cleared. What would you like to design?</div>';$('creatorFeedback').textContent='';});
+  $('saveBlueprint').addEventListener('click',function(){if(!state.lastReply){$('creatorFeedback').textContent='Ask the Creator Agent for a model design first.';return;}var name='Untitled AI model';var type='Transformer';var match=state.lastReply.match(/MODEL_BLUEPRINT\s*```json\s*([\s\S]*?)```/i)||state.lastReply.match(/MODEL_BLUEPRINT\s*([\s\S]*?\{[\s\S]*\})/i);var blueprint={design_text:state.lastReply};if(match){try{blueprint=JSON.parse(match[1]);name=blueprint.name||name;type=blueprint.model_type||type;}catch(e){}}var model={id:crypto.randomUUID(),name:name,type:type,created:new Date().toISOString(),blueprint:blueprint};state.models.push(model);persist();$('creatorFeedback').textContent='Blueprint saved. It is a design, not a trained model.';});
+  function openSettings(){ $('provider').value=state.provider;$('apiModel').value=state.model;$('apiKey').value=key();$('keyState').textContent=key()?'A key is present in this tab session':'No key entered';$('settingsModal').classList.add('open');}
+  $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',function(){$('settingsModal').classList.remove('open');});$('settingsCancel').addEventListener('click',function(){$('settingsModal').classList.remove('open');});
+  $('provider').addEventListener('change',function(){var p=this.value;$('apiModel').value=keys[p];$('apiKey').value=sessionStorage.getItem('cv-api-key-'+p)||'';});
+  $('settingsSave').addEventListener('click',function(){var p=$('provider').value,m=$('apiModel').value.trim(),k=$('apiKey').value.trim();if(!m){alert('Enter a model identifier.');return;}if(k)sessionStorage.setItem('cv-api-key-'+p,k);state.provider=p;state.model=m;localStorage.setItem('cv-provider',p);localStorage.setItem('cv-model',m);$('settingsModal').classList.remove('open');updateProvider();$('creatorFeedback').textContent='Provider settings updated for this browser session.';});
+  $('forgetKey').addEventListener('click',function(){sessionStorage.removeItem('cv-api-key-'+$('provider').value);$('apiKey').value='';$('keyState').textContent='Session key cleared';updateProvider();});
+  var theme=localStorage.getItem('cv-theme')||'dark';document.documentElement.dataset.theme=theme;function themeIcon(){$('theme').textContent=document.documentElement.dataset.theme==='dark'?'☼':'☾';}themeIcon();$('theme').addEventListener('click',function(){theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;localStorage.setItem('cv-theme',theme);themeIcon();document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#0b0b0c':'#f6f4ef';});
+  $('requestTraining').addEventListener('click',function(){var id=$('trainModel').value;var model=state.models.find(function(m){return m.id===id;});if(!model){$('trainingFeedback').textContent='Save or select a model blueprint first.';return;}var ep=Math.max(1,Math.min(100,Number($('epochs').value)||1));var batch=Math.max(1,Math.min(128,Number($('batch').value)||1));var lr=$('lr').value.trim();if(!/^(0?\.\d+|\d+(\.\d+)?)$/.test(lr)){ $('trainingFeedback').textContent='Enter a valid learning rate.';return;}state.jobs.push({id:crypto.randomUUID(),modelName:model.name,status:'PENDING APPROVAL',created:new Date().toISOString(),config:ep+' epochs · batch '+batch+' · learning rate '+lr+' · random initialization required'});persist();$('trainingFeedback').textContent='Approval request recorded locally. Training has NOT started; runner is not connected.';});
+  fetch('/api/health').then(function(r){return r.json();}).then(function(d){$('health').textContent=d.status==='ok'?'● Application API online · v'+d.version:'API status unknown';}).catch(function(){$('health').textContent='Application running · API status unavailable';});
+  updateProvider();render();
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
+})();
+</script>
+</body>
+</html>
