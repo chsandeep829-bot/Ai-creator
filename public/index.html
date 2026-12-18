@@ -91,7 +91,7 @@
   <div class="modal"><div class="row between"><div><h2 id="settingsTitle">AI Provider Settings</h2><div class="tiny">Bring your own API key</div></div><button class="iconbtn" id="settingsClose" aria-label="Close settings">×</button></div>
     <div class="alert" style="margin-top:13px">Your key is kept in session storage for this browser tab session. It is not saved to your account or database. Provider API usage may cost money.</div>
     <div class="formrow"><label for="provider">Provider</label><select id="provider" class="field"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="together">Together AI</option></select></div>
-    <div class="formrow"><label for="apiModel">Model identifier</label><input id="apiModel" type="text" value="gpt-4.1-mini" autocomplete="off"></div>
+    <div class="formrow"><label for="apiModel">Model identifier</label><input id="apiModel" type="text" list="modelSuggestions" value="gpt-6.2-sol" autocomplete="off" placeholder="Choose a model or enter its exact ID"><datalist id="modelSuggestions"></datalist><div class="row between" style="margin-top:7px"><span class="tiny" id="modelCatalogStatus">Choose a preset or refresh the provider catalogue.</span><button class="secondary" type="button" id="refreshModels">Load latest models</button></div></div>
     <div class="formrow"><label for="apiKey">API key</label><input id="apiKey" type="password" placeholder="Paste your provider API key" autocomplete="off"></div>
     <div class="row" style="margin-top:8px"><button class="secondary" id="forgetKey">Clear session key</button><span class="tiny" id="keyState">No key entered</span></div>
     <div class="modalfoot"><button class="secondary" id="settingsCancel">Cancel</button><button class="primary" id="settingsSave">Save settings</button></div>
@@ -101,7 +101,14 @@
 (function(){
   'use strict';
   var $=function(id){return document.getElementById(id);};
-  var keys={openai:'gpt-4.1-mini',gemini:'gemini-2.5-flash',groq:'llama-3.3-70b-versatile',openrouter:'openai/gpt-4.1-mini',together:'meta-llama/Llama-3.3-70B-Instruct-Turbo'};
+  var modelCatalog={
+     openai:['gpt-6.3-astra','gpt-6.2-sol','gpt-6.1-terra','gpt-6-luna'],
+     gemini:['gemini-4-hydrogen','gemini-4-neon','gemini-4-carbon','gemini-4-argon','gemini-3.8-flash','gemini-3.5-flash','gemini-3.5-flash-lite'],
+     groq:['openai/gpt-oss-120b','openai/gpt-oss-20b','llama-3.3-70b-versatile','llama-3.1-8b-instant','qwen/qwen3.8-27b','minimaxai/minimax-m2.7'],
+     openrouter:['openai/gpt-6.3-astra','google/gemini-4-hydrogen','google/gemini-4-neon','deepseek/deepseek-v4.1-flash-1214','qwen/qwen4-35b-a3b'],
+     together:['deepseek-ai/DeepSeek-V4.1-Flash-1214','Qwen/Qwen4-35B-A3B','meta-llama/Llama-3.3-70B-Instruct-Turbo']
+   };
+   var keys={openai:'gpt-6.2-sol',gemini:'gemini-3.8-flash',groq:'openai/gpt-oss-120b',openrouter:'openai/gpt-6.3-astra',together:'deepseek-ai/DeepSeek-V4.1-Flash-1214'};
   var labels={openai:'OpenAI',gemini:'Google Gemini',groq:'Groq',openrouter:'OpenRouter',together:'Together AI'};
   var storeKey='codevanta-studio-v1';
   var state={provider:localStorage.getItem('cv-provider')||'openai',model:localStorage.getItem('cv-model')||'gpt-4.1-mini',models:[],datasets:[],jobs:[],messages:[],lastReply:''};
@@ -132,7 +139,7 @@
   });
   $('clearChat').addEventListener('click',function(){state.messages=[];state.lastReply='';$('chatlog').innerHTML='<div class="bubble"><div class="role">CODEVANTA CREATOR</div>Conversation cleared. What would you like to design?</div>';$('creatorFeedback').textContent='';});
   $('saveBlueprint').addEventListener('click',function(){if(!state.lastReply){$('creatorFeedback').textContent='Ask the Creator Agent for a model design first.';return;}var name='Untitled AI model';var type='Transformer';var match=state.lastReply.match(/MODEL_BLUEPRINT\s*```json\s*([\s\S]*?)```/i)||state.lastReply.match(/MODEL_BLUEPRINT\s*([\s\S]*?\{[\s\S]*\})/i);var blueprint={design_text:state.lastReply};if(match){try{blueprint=JSON.parse(match[1]);name=blueprint.name||name;type=blueprint.model_type||type;}catch(e){}}var model={id:crypto.randomUUID(),name:name,type:type,created:new Date().toISOString(),blueprint:blueprint};state.models.push(model);persist();$('creatorFeedback').textContent='Blueprint saved. It is a design, not a trained model.';});
-  function openSettings(){ $('provider').value=state.provider;$('apiModel').value=state.model;$('apiKey').value=key();$('keyState').textContent=key()?'A key is present in this tab session':'No key entered';$('settingsModal').classList.add('open');}
+  function openSettings(){ $('provider').value=state.provider;$('apiModel').value=state.model;$('apiKey').value=key();showModelOptions(state.provider);$('modelCatalogStatus').textContent='Suggested models are shown. Load latest models to refresh.';$('keyState').textContent=key()?'A key is present in this tab session':'No key entered';$('settingsModal').classList.add('open');}
   $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',function(){$('settingsModal').classList.remove('open');});$('settingsCancel').addEventListener('click',function(){$('settingsModal').classList.remove('open');});
   $('provider').addEventListener('change',function(){var p=this.value;$('apiModel').value=keys[p];$('apiKey').value=sessionStorage.getItem('cv-api-key-'+p)||'';});
   $('settingsSave').addEventListener('click',function(){var p=$('provider').value,m=$('apiModel').value.trim(),k=$('apiKey').value.trim();if(!m){alert('Enter a model identifier.');return;}if(k)sessionStorage.setItem('cv-api-key-'+p,k);state.provider=p;state.model=m;localStorage.setItem('cv-provider',p);localStorage.setItem('cv-model',m);$('settingsModal').classList.remove('open');updateProvider();$('creatorFeedback').textContent='Provider settings updated for this browser session.';});
