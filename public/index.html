@@ -139,10 +139,36 @@
   });
   $('clearChat').addEventListener('click',function(){state.messages=[];state.lastReply='';$('chatlog').innerHTML='<div class="bubble"><div class="role">CODEVANTA CREATOR</div>Conversation cleared. What would you like to design?</div>';$('creatorFeedback').textContent='';});
   $('saveBlueprint').addEventListener('click',function(){if(!state.lastReply){$('creatorFeedback').textContent='Ask the Creator Agent for a model design first.';return;}var name='Untitled AI model';var type='Transformer';var match=state.lastReply.match(/MODEL_BLUEPRINT\s*```json\s*([\s\S]*?)```/i)||state.lastReply.match(/MODEL_BLUEPRINT\s*([\s\S]*?\{[\s\S]*\})/i);var blueprint={design_text:state.lastReply};if(match){try{blueprint=JSON.parse(match[1]);name=blueprint.name||name;type=blueprint.model_type||type;}catch(e){}}var model={id:crypto.randomUUID(),name:name,type:type,created:new Date().toISOString(),blueprint:blueprint};state.models.push(model);persist();$('creatorFeedback').textContent='Blueprint saved. It is a design, not a trained model.';});
+  function showModelOptions(provider){
+    var list=$('modelSuggestions');
+    if(!list)return;
+    var items=modelCatalog[provider]||[];
+    list.innerHTML=items.map(function(id){return '<option value="'+esc(id)+'"></option>';}).join('');
+  }
+  $('refreshModels').addEventListener('click',async function(){
+    var p=$('provider').value;
+    var apiKey=$('apiKey').value.trim()||sessionStorage.getItem('cv-api-key-'+p)||'';
+    var status=$('modelCatalogStatus');
+    if(!apiKey){status.textContent='Enter this provider API key first, then load models.';status.className='tiny error';$('apiKey').focus();return;}
+    var button=this;
+    button.disabled=true;button.textContent='Loading…';status.className='tiny';status.textContent='Fetching available models from '+labels[p]+'…';
+    try{
+      var response=await fetch('/api/provider/models',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({provider:p,apiKey:apiKey})});
+      var data=await response.json();
+      if(!response.ok)throw new Error(data.error+(data.hint?' '+data.hint:''));
+      var ids=(data.models||[]).map(function(item){return item.id;}).filter(Boolean);
+      if(!ids.length)throw new Error('No usable models were returned. You can enter a model ID manually.');
+      modelCatalog[p]=ids;
+      showModelOptions(p);
+      status.className='tiny success';
+      status.textContent=ids.length+' models loaded. Choose a model from the suggestions or type its exact ID.';
+    }catch(err){status.className='tiny error';status.textContent=err.message||'Could not load models. Check the API key and try again.';}
+    finally{button.disabled=false;button.textContent='Load latest models';}
+  });
   function openSettings(){ $('provider').value=state.provider;$('apiModel').value=state.model;$('apiKey').value=key();showModelOptions(state.provider);$('modelCatalogStatus').textContent='Suggested models are shown. Load latest models to refresh.';$('keyState').textContent=key()?'A key is present in this tab session':'No key entered';$('settingsModal').classList.add('open');}
   $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',function(){$('settingsModal').classList.remove('open');});$('settingsCancel').addEventListener('click',function(){$('settingsModal').classList.remove('open');});
-  $('provider').addEventListener('change',function(){var p=this.value;$('apiModel').value=keys[p];$('apiKey').value=sessionStorage.getItem('cv-api-key-'+p)||'';});
-  $('settingsSave').addEventListener('click',function(){var p=$('provider').value,m=$('apiModel').value.trim(),k=$('apiKey').value.trim();if(!m){alert('Enter a model identifier.');return;}if(k)sessionStorage.setItem('cv-api-key-'+p,k);state.provider=p;state.model=m;localStorage.setItem('cv-provider',p);localStorage.setItem('cv-model',m);$('settingsModal').classList.remove('open');updateProvider();$('creatorFeedback').textContent='Provider settings updated for this browser session.';});
+  $('provider').addEventListener('change',function(){var p=this.value;$('apiModel').value=keys[p];$('apiKey').value=sessionStorage.getItem('cv-api-key-'+p)||'';showModelOptions(p);$('modelCatalogStatus').textContent='Suggested models for '+labels[p]+'. Load latest models to refresh.';$('keyState').textContent=$('apiKey').value?'A key is present in this tab session':'No key entered';});
+  $('settingsSave').addEventListener('click',function(){var p=$('provider').value,m=$('apiModel').value.trim(),k=$('apiKey').value.trim();if(!m){alert('Enter a model identifier.');return;}if(k)sessionStorage.setItem('cv-api-key-'+p,k);else if(!sessionStorage.getItem('cv-api-key-'+p)){alert('Enter an API key for '+labels[p]+' before saving.');return;}state.provider=p;state.model=m;localStorage.setItem('cv-provider',p);localStorage.setItem('cv-model',m);$('settingsModal').classList.remove('open');updateProvider();$('creatorFeedback').textContent='Provider settings updated for this browser session.';});
   $('forgetKey').addEventListener('click',function(){sessionStorage.removeItem('cv-api-key-'+$('provider').value);$('apiKey').value='';$('keyState').textContent='Session key cleared';updateProvider();});
   var theme=localStorage.getItem('cv-theme')||'dark';document.documentElement.dataset.theme=theme;function themeIcon(){$('theme').textContent=document.documentElement.dataset.theme==='dark'?'☼':'☾';}themeIcon();$('theme').addEventListener('click',function(){theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;localStorage.setItem('cv-theme',theme);themeIcon();document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#0b0b0c':'#f6f4ef';});
   var trainingDatasetText='';
