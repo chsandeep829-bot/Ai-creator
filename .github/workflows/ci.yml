@@ -18,6 +18,8 @@ jobs:
         run: npm install
       - name: Type-check Worker
         run: npm run typecheck
+      - name: Check frontend JavaScript syntax
+        run: npm run check:frontend
 
   training-runner-syntax:
     runs-on: ubuntu-latest
