@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:frontend": "node scripts/check-inline-js.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261214.1",
