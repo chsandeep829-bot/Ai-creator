@@ -39,6 +39,7 @@ Do not expose this service directly to the public internet. Put it behind HTTPS 
 - `POST /jobs` — create a training job. Requires `Authorization: Bearer <token>` and `approved: true`.
 - `GET /jobs/{job_id}` — inspect status, loss and checkpoint location.
 - `POST /jobs/{job_id}/generate` — generate text from a completed checkpoint.
+- `GET /jobs/{job_id}/checkpoint` — download a completed PyTorch checkpoint.
 
 The runner stores jobs in memory and checkpoints on local disk. Restarting it clears in-memory job status. Production deployment should use durable job storage, per-user authorization, quotas, isolated workers and object storage.
 
