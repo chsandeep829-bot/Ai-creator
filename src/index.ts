@@ -171,6 +171,55 @@ async function creatorChat(request: Request, task: "chat" | "generate" = "chat")
 }
 
 
+
+async function providerModels(request: Request): Promise<Response> {
+  let body: Record<string, unknown>;
+  try { body = await request.json() as Record<string, unknown>; }
+  catch { return json({ error: "Request body must be valid JSON." }, 400); }
+  const provider = body.provider;
+  const apiKey = body.apiKey;
+  if (!validProvider(provider)) return json({ error: "Choose a supported AI provider." }, 400);
+  if (typeof apiKey !== "string" || apiKey.trim().length < 8 || apiKey.length > 500) {
+    return json({ error: "A valid provider API key is required." }, 400);
+  }
+  const endpoints: Record<ProviderId, string> = {
+    openai: "https://api.openai.com/v1/models",
+    gemini: "https://generativelanguage.googleapis.com/v1beta/models",
+    groq: "https://api.groq.com/openai/v1/models",
+    openrouter: "https://openrouter.ai/api/v1/models",
+    together: "https://api.together.xyz/v1/models"
+  };
+  try {
+    const headers = new Headers({ "cache-control": "no-store" });
+    if (provider === "gemini") headers.set("x-goog-api-key", apiKey.trim());
+    else headers.set("authorization", "Bearer " + apiKey.trim());
+    const upstream = await fetch(endpoints[provider], { method: "GET", headers });
+    if (!upstream.ok) {
+      return json({
+        error: "Could not load this provider's model catalogue.",
+        providerStatus: upstream.status,
+        hint: upstream.status === 401 || upstream.status === 403
+          ? "Check the API key and model-list permissions."
+          : "The provider may be rate-limiting requests. You can still enter a model ID manually."
+      }, upstream.status === 429 ? 429 : 502);
+    }
+    const result = await upstream.json() as Record<string, any>;
+    const source = Array.isArray(result.models) ? result.models : Array.isArray(result.data) ? result.data : [];
+    const models = source.map((item: Record<string, any>) => {
+      const raw = typeof item.name === "string" ? item.name : item.id;
+      const id = typeof raw === "string" ? raw.replace(/^models\//, "") : "";
+      const methods = item.supportedGenerationMethods;
+      const isGeminiText = provider !== "gemini" || !Array.isArray(methods) || methods.includes("generateContent");
+      return { id, displayName: typeof item.displayName === "string" ? item.displayName : id, usable: isGeminiText };
+    }).filter((item: {id:string;usable:boolean}) => item.id && item.usable)
+      .slice(0, 300);
+    if (!models.length) return json({ error: "No chat models were returned. Enter a model ID manually." }, 502);
+    return json({ provider, models });
+  } catch {
+    return json({ error: "Could not reach the provider model catalogue. You can enter a model ID manually." }, 502);
+  }
+}
+
 function decodeBase64Url(value: string): Uint8Array {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
   const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
@@ -326,6 +375,11 @@ export default {
 
     if (url.pathname === "/api/health" && request.method === "GET") {
       return json({ status: "ok", app: "CODEVANTA AI Studio", version: "0.2.0" });
+    }
+
+    if (url.pathname === "/api/provider/models") {
+      if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+      return providerModels(request);
     }
 
     if (url.pathname === "/api/creator/chat") {
