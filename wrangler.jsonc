@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "codevanta-ai-studio",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-18",
+  "workers_dev": true
+}
