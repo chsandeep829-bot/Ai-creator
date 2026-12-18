@@ -272,6 +272,31 @@ async function trainingProxy(request: Request, env: Env, jobId?: string): Promis
   }
 }
 
+async function trainingDownloadProxy(request: Request, env: Env, jobId: string): Promise<Response> {
+  if (!(await verifyCloudflareAccess(request, env))) return json({ error: "Checkpoint download requires an authenticated Cloudflare Access session." }, 401);
+  if (!env.TRAINER_URL || !env.TRAINER_API_KEY) return json({ error: "Training runner is not configured." }, 503);
+  try {
+    const base = env.TRAINER_URL.replace(/\/+$/, "");
+    const upstream = await fetch(base + "/jobs/" + encodeURIComponent(jobId) + "/checkpoint", {
+      method: "GET",
+      headers: { "authorization": "Bearer " + env.TRAINER_API_KEY }
+    });
+    if (!upstream.ok) {
+      let data: unknown = { error: "Checkpoint download failed." };
+      try { data = await upstream.json(); } catch { /* keep generic error */ }
+      return json(data, upstream.status);
+    }
+    return new Response(upstream.body, {
+      status: 200,
+      headers: {
+        "content-type": "application/octet-stream",
+        "content-disposition": "attachment; filename=\"codevanta-" + jobId + ".pt\"",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff"
+      }
+    });
+  } catch { return json({ error: "Could not contact the configured training runner." }, 502); }
+}
 async function trainingGenerateProxy(request: Request, env: Env, jobId: string): Promise<Response> {
   if (!(await verifyCloudflareAccess(request, env))) return json({ error: "Model inference requires an authenticated Cloudflare Access session." }, 401);
   if (!env.TRAINER_URL || !env.TRAINER_API_KEY) return json({ error: "Training runner is not configured." }, 503);
@@ -323,6 +348,10 @@ export default {
       return trainingProxy(request, env);
     }
 
+    const checkpointMatch = url.pathname.match(/^\/api\/training\/jobs\/([0-9a-f-]{36})\/checkpoint$/i);
+    if (checkpointMatch && request.method === "GET") {
+      return trainingDownloadProxy(request, env, checkpointMatch[1]);
+    }
     const generateMatch = url.pathname.match(/^\/api\/training\/jobs\/([0-9a-f-]{36})\/generate$/i);
     if (generateMatch && request.method === "POST") {
       return trainingGenerateProxy(request, env, generateMatch[1]);
