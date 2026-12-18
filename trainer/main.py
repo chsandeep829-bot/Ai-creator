@@ -10,6 +10,7 @@ from typing import Any
 
 import torch
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 from torch import nn
 
@@ -226,6 +227,24 @@ async def get_job(job_id: str, authorization: str | None = Header(default=None))
     if job is None:
         raise HTTPException(status_code=404, detail="Training job not found.")
     return job
+
+
+@app.get("/jobs/{job_id}/checkpoint")
+async def download_checkpoint(
+    job_id: str,
+    authorization: str | None = Header(default=None),
+) -> FileResponse:
+    require_runner_token(authorization)
+    if not all(ch in "0123456789abcdef-" for ch in job_id.lower()) or len(job_id) != 36:
+        raise HTTPException(status_code=400, detail="Invalid job identifier.")
+    checkpoint_path = CHECKPOINT_DIR / (job_id + ".pt")
+    if not checkpoint_path.is_file():
+        raise HTTPException(status_code=404, detail="A completed model checkpoint was not found.")
+    return FileResponse(
+        path=checkpoint_path,
+        media_type="application/octet-stream",
+        filename="codevanta-" + job_id + ".pt",
+    )
 
 
 @app.post("/jobs/{job_id}/generate")
