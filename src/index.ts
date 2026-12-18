@@ -1,5 +1,9 @@
 interface Env {
   ASSETS: Fetcher;
+  TRAINER_URL?: string;
+  TRAINER_API_KEY?: string;
+  CF_ACCESS_TEAM_DOMAIN?: string;
+  CF_ACCESS_AUD?: string;
 }
 
 type ProviderId = "openai" | "gemini" | "groq" | "openrouter" | "together";
@@ -150,6 +154,108 @@ async function creatorChat(request: Request): Promise<Response> {
   }
 }
 
+
+function decodeBase64Url(value: string): Uint8Array {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+async function verifyCloudflareAccess(request: Request, env: Env): Promise<boolean> {
+  const domain = env.CF_ACCESS_TEAM_DOMAIN;
+  const audience = env.CF_ACCESS_AUD;
+  const token = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (!domain || !audience || !token) return false;
+  if (!/^[a-z0-9-]+\.cloudflareaccess\.com$/i.test(domain)) return false;
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
+    const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0]))) as Record<string, unknown>;
+    const claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1]))) as Record<string, unknown>;
+    if (header.alg !== "RS256" || typeof header.kid !== "string") return false;
+    const issuer = "https://" + domain;
+    const aud = claims.aud;
+    const audOk = typeof aud === "string" ? aud === audience : Array.isArray(aud) && aud.includes(audience);
+    if (claims.iss !== issuer || !audOk || typeof claims.exp !== "number" || claims.exp <= Date.now() / 1000) return false;
+    const jwksResponse = await fetch(issuer + "/cdn-cgi/access/certs");
+    if (!jwksResponse.ok) return false;
+    const jwks = await jwksResponse.json() as { keys?: JsonWebKey[] };
+    const jwk = jwks.keys?.find(key => (key as JsonWebKey & { kid?: string }).kid === header.kid);
+    if (!jwk) return false;
+    const publicKey = await crypto.subtle.importKey(
+      "jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]
+    );
+    return await crypto.subtle.verify(
+      { name: "RSASSA-PKCS1-v1_5" },
+      publicKey,
+      decodeBase64Url(parts[2]),
+      new TextEncoder().encode(parts[0] + "." + parts[1])
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function trainingProxy(request: Request, env: Env, jobId?: string): Promise<Response> {
+  if (!(await verifyCloudflareAccess(request, env))) {
+    return json({ error: "Training access requires an authenticated Cloudflare Access session." }, 401);
+  }
+  if (!env.TRAINER_URL || !env.TRAINER_API_KEY) {
+    return json({ error: "Training runner is not configured yet. Configure TRAINER_URL and TRAINER_API_KEY after deploying the Python runner." }, 503);
+  }
+  const base = env.TRAINER_URL.replace(/\/+$/, "");
+  const headers = new Headers({
+    "authorization": "Bearer " + env.TRAINER_API_KEY,
+    "content-type": "application/json"
+  });
+  try {
+    if (jobId) {
+      const upstream = await fetch(base + "/jobs/" + encodeURIComponent(jobId), { method: "GET", headers });
+      const data = await upstream.json();
+      return json(data, upstream.status);
+    }
+    let body: Record<string, any>;
+    try {
+      body = await request.json() as Record<string, any>;
+    } catch {
+      return json({ error: "Request body must be valid JSON." }, 400);
+    }
+    if (body.approved !== true) return json({ error: "Explicit approval is required before training." }, 400);
+    if (typeof body.datasetText !== "string" || body.datasetText.length < 128 || body.datasetText.length > 1_500_000) {
+      return json({ error: "Upload a text dataset between 128 and 1,500,000 characters." }, 400);
+    }
+    const source = body.model && typeof body.model === "object" ? body.model : {};
+    const training = body.training && typeof body.training === "object" ? body.training : {};
+    const model = {
+      dimension: Number(source.dimension) || 64,
+      layers: Number(source.layers) || 2,
+      attention_heads: Number(source.attention_heads) || 4,
+      context_length: Number(source.context_length) || 64
+    };
+    const config = {
+      epochs: Number(training.epochs) || 2,
+      batch_size: Number(training.batch_size) || 8,
+      learning_rate: Number(training.learning_rate) || 0.0003
+    };
+    const upstream = await fetch(base + "/jobs", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        approved: true,
+        dataset_text: body.datasetText,
+        model,
+        training: config
+      })
+    });
+    const data = await upstream.json();
+    return json(data, upstream.status);
+  } catch {
+    return json({ error: "Could not contact the configured training runner." }, 502);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -165,6 +271,15 @@ export default {
       const length = Number(request.headers.get("content-length") || "0");
       if (length > 500_000) return json({ error: "Request is too large." }, 413);
       return creatorChat(request);
+    }
+
+    if (url.pathname === "/api/training/jobs" && request.method === "POST") {
+      return trainingProxy(request, env);
+    }
+
+    const jobMatch = url.pathname.match(/^\/api\/training\/jobs\/([0-9a-f-]{36})$/i);
+    if (jobMatch && request.method === "GET") {
+      return trainingProxy(request, env, jobMatch[1]);
     }
 
     if (url.pathname.startsWith("/api/")) {
