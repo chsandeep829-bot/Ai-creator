@@ -50,6 +50,12 @@ class TrainingRequest(StrictModel):
     training: TrainingConfig = TrainingConfig()
 
 
+class GenerationRequest(StrictModel):
+    prompt: str = Field(min_length=1, max_length=2000)
+    max_new_tokens: int = Field(default=100, ge=1, le=512)
+    temperature: float = Field(default=0.8, gt=0.05, le=2.0)
+
+
 class TinyByteTransformer(nn.Module):
     """Small decoder-only Transformer trained from random initialization."""
 
@@ -220,3 +226,39 @@ async def get_job(job_id: str, authorization: str | None = Header(default=None))
     if job is None:
         raise HTTPException(status_code=404, detail="Training job not found.")
     return job
+
+
+@app.post("/jobs/{job_id}/generate")
+async def generate_text(
+    job_id: str,
+    request: GenerationRequest,
+    authorization: str | None = Header(default=None),
+) -> dict[str, str]:
+    require_runner_token(authorization)
+    if not all(ch in "0123456789abcdef-" for ch in job_id.lower()) or len(job_id) != 36:
+        raise HTTPException(status_code=400, detail="Invalid job identifier.")
+    checkpoint_path = CHECKPOINT_DIR / (job_id + ".pt")
+    if not checkpoint_path.is_file():
+        raise HTTPException(status_code=404, detail="A completed model checkpoint was not found.")
+    try:
+        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+        config = ModelConfig(**checkpoint["model_config"])
+        model = TinyByteTransformer(config)
+        model.load_state_dict(checkpoint["model_state_dict"])
+        model.eval()
+        generated = list(request.prompt.encode("utf-8"))
+        with torch.inference_mode():
+            for _ in range(request.max_new_tokens):
+                context = torch.tensor(
+                    [generated[-config.context_length:]], dtype=torch.long
+                )
+                logits = model(context)[0, -1] / request.temperature
+                probabilities = torch.softmax(logits, dim=-1)
+                next_token = int(torch.multinomial(probabilities, num_samples=1).item())
+                generated.append(next_token)
+        text = bytes(generated).decode("utf-8", errors="replace")
+        return {"job_id": job_id, "text": text, "checkpoint": checkpoint_path.name}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Generation failed: {type(exc).__name__}") from exc
