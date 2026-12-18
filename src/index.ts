@@ -272,6 +272,29 @@ async function trainingProxy(request: Request, env: Env, jobId?: string): Promis
   }
 }
 
+async function trainingGenerateProxy(request: Request, env: Env, jobId: string): Promise<Response> {
+  if (!(await verifyCloudflareAccess(request, env))) return json({ error: "Model inference requires an authenticated Cloudflare Access session." }, 401);
+  if (!env.TRAINER_URL || !env.TRAINER_API_KEY) return json({ error: "Training runner is not configured." }, 503);
+  let body: Record<string, unknown>;
+  try { body = await request.json() as Record<string, unknown>; }
+  catch { return json({ error: "Request body must be valid JSON." }, 400); }
+  const prompt = body.prompt;
+  const maxNewTokens = Number(body.maxNewTokens) || 100;
+  const temperature = Number(body.temperature) || 0.8;
+  if (typeof prompt !== "string" || prompt.length < 1 || prompt.length > 2000) return json({ error: "Prompt must contain between 1 and 2,000 characters." }, 400);
+  if (!Number.isInteger(maxNewTokens) || maxNewTokens < 1 || maxNewTokens > 512) return json({ error: "maxNewTokens must be between 1 and 512." }, 400);
+  if (!Number.isFinite(temperature) || temperature <= 0.05 || temperature > 2) return json({ error: "Temperature must be greater than 0.05 and at most 2." }, 400);
+  try {
+    const base = env.TRAINER_URL.replace(/\\/+$/, "");
+    const upstream = await fetch(base + "/jobs/" + encodeURIComponent(jobId) + "/generate", {
+      method: "POST",
+      headers: { "authorization": "Bearer " + env.TRAINER_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ prompt, max_new_tokens: maxNewTokens, temperature })
+    });
+    const data = await upstream.json();
+    return json(data, upstream.status);
+  } catch { return json({ error: "Could not contact the configured training runner." }, 502); }
+}
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -300,6 +323,10 @@ export default {
       return trainingProxy(request, env);
     }
 
+    const generateMatch = url.pathname.match(/^\\/api\\/training\\/jobs\\/([0-9a-f-]{36})\\/generate$/i);
+    if (generateMatch && request.method === "POST") {
+      return trainingGenerateProxy(request, env, generateMatch[1]);
+    }
     const jobMatch = url.pathname.match(/^\/api\/training\/jobs\/([0-9a-f-]{36})$/i);
     if (jobMatch && request.method === "GET") {
       return trainingProxy(request, env, jobMatch[1]);
