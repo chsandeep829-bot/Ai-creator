@@ -10,6 +10,7 @@ This is a separate Python service for actual model training. It is intentionally
 - Trains next-byte prediction on user-provided text.
 - Reports real job status and training loss.
 - Saves a PyTorch checkpoint when training completes.
+- Provides a small autoregressive text-generation endpoint for completed checkpoints.
 
 This is an educational starter model, not a competitive production LLM. Model quality depends on dataset size, training time, hardware and hyperparameters.
 
@@ -37,6 +38,7 @@ Do not expose this service directly to the public internet. Put it behind HTTPS 
 - `GET /health` — health check.
 - `POST /jobs` — create a training job. Requires `Authorization: Bearer <token>` and `approved: true`.
 - `GET /jobs/{job_id}` — inspect status, loss and checkpoint location.
+- `POST /jobs/{job_id}/generate` — generate text from a completed checkpoint.
 
 The runner stores jobs in memory and checkpoints on local disk. Restarting it clears in-memory job status. Production deployment should use durable job storage, per-user authorization, quotas, isolated workers and object storage.
 
