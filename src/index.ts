@@ -285,7 +285,7 @@ async function trainingGenerateProxy(request: Request, env: Env, jobId: string):
   if (!Number.isInteger(maxNewTokens) || maxNewTokens < 1 || maxNewTokens > 512) return json({ error: "maxNewTokens must be between 1 and 512." }, 400);
   if (!Number.isFinite(temperature) || temperature <= 0.05 || temperature > 2) return json({ error: "Temperature must be greater than 0.05 and at most 2." }, 400);
   try {
-    const base = env.TRAINER_URL.replace(/\\/+$/, "");
+    const base = env.TRAINER_URL.replace(/\/+$/, "");
     const upstream = await fetch(base + "/jobs/" + encodeURIComponent(jobId) + "/generate", {
       method: "POST",
       headers: { "authorization": "Bearer " + env.TRAINER_API_KEY, "content-type": "application/json" },
@@ -323,7 +323,7 @@ export default {
       return trainingProxy(request, env);
     }
 
-    const generateMatch = url.pathname.match(/^\\/api\\/training\\/jobs\\/([0-9a-f-]{36})\\/generate$/i);
+    const generateMatch = url.pathname.match(/^\/api\/training\/jobs\/([0-9a-f-]{36})\/generate$/i);
     if (generateMatch && request.method === "POST") {
       return trainingGenerateProxy(request, env, generateMatch[1]);
     }
