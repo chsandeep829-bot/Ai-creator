@@ -29,6 +29,21 @@ For each new model idea:
 
 When the user asks for a model design, return a readable explanation followed by a JSON block named MODEL_BLUEPRINT with fields: name, purpose, model_type, tokenizer, vocabulary_size, context_length, dimension, layers, attention_heads, hidden_dimension, parameter_estimate, dataset_requirements, training_config, hardware_notes, evaluation_plan. Use conservative defaults and label estimates as estimates. Do not return executable shell commands that run without review.`;
 
+const GENERATION_PROMPT = `You are CODEVANTA AI Studio's reviewed-code generator. Generate starter source artifacts for a new model using the user's blueprint. The model must start from random initialization and must not load pretrained weights.
+
+Return ONLY one valid JSON object with this exact shape:
+{"files":[{"path":"model.py","content":"complete Python source"},{"path":"train.py","content":"complete Python source"},{"path":"README.md","content":"instructions"}]}
+
+Requirements:
+- Use Python and PyTorch for a small decoder-only Transformer, unless the blueprint explicitly specifies a different supported architecture.
+- Keep generated source self-contained and compatible with the blueprint's vocabulary, context, dimensions, layers and heads.
+- Do not use subprocess, os.system, eval, exec, dynamic imports, network access, credential access, or destructive file operations.
+- Do not include API keys, tokens, or secrets.
+- Include random initialization and a clear note that generated source must be reviewed before running.
+- Never claim that the model is trained.
+- Keep each path relative and limited to simple filenames. Do not generate absolute paths or parent-directory traversal.
+- If the requested architecture is infeasible, return a JSON object with a files array containing a README.md that explains the limitation.`;
+
 const json = (data: unknown, status = 200): Response =>
   new Response(JSON.stringify(data), {
     status,
@@ -58,7 +73,7 @@ function cleanMessages(value: unknown): ChatMessage[] | null {
   return messages;
 }
 
-async function creatorChat(request: Request): Promise<Response> {
+async function creatorChat(request: Request, task: "chat" | "generate" = "chat"): Promise<Response> {
   let body: Record<string, unknown>;
   try {
     body = await request.json() as Record<string, unknown>;
@@ -80,6 +95,7 @@ async function creatorChat(request: Request): Promise<Response> {
   }
   if (!messages) return json({ error: "Messages are missing or exceed the allowed limits." }, 400);
 
+  const systemPrompt = task === "generate" ? GENERATION_PROMPT : SYSTEM_PROMPT;
   const headers = new Headers({
     "content-type": "application/json",
     "cache-control": "no-store"
@@ -99,7 +115,7 @@ async function creatorChat(request: Request): Promise<Response> {
           method: "POST",
           headers,
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            systemInstruction: { parts: [{ text: systemPrompt }] },
             contents,
             generationConfig: { temperature: 0.5, maxOutputTokens: 4096 }
           })
@@ -116,7 +132,7 @@ async function creatorChat(request: Request): Promise<Response> {
         headers,
         body: JSON.stringify({
           model,
-          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+          messages: [{ role: "system", content: systemPrompt }, ...messages],
           temperature: 0.5,
           max_tokens: 4096
         })
@@ -271,6 +287,13 @@ export default {
       const length = Number(request.headers.get("content-length") || "0");
       if (length > 500_000) return json({ error: "Request is too large." }, 413);
       return creatorChat(request);
+    }
+
+    if (url.pathname === "/api/creator/generate") {
+      if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+      const length = Number(request.headers.get("content-length") || "0");
+      if (length > 500_000) return json({ error: "Request is too large." }, 413);
+      return creatorChat(request, "generate");
     }
 
     if (url.pathname === "/api/training/jobs" && request.method === "POST") {
